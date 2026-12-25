@@ -2,14 +2,17 @@ import AppKit
 import SwiftUI
 import Combine
 import Carbon
+import ServiceManagement
 import PasteMateCore
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var window: NSWindow!
     private var model: HistoryModel!
     private var hotkey: GlobalHotKey!
     private var shortcuts: ShortcutManager!
+    private var loginItems: LoginItemController!
+    private var loginItemMenu: NSMenuItem?
     private var shortcutWindow: NSWindow!
     private var shortcutObserver: AnyCancellable?
     private var keyMonitor: Any?
@@ -28,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             else { self.showHistory() }
         }
         shortcuts = ShortcutManager(hotkey: hotkey)
+        loginItems = LoginItemController.system()
+        // Preserve an enabled legacy item if migration cannot complete.
+        try? loginItems.migrateLegacyIfNeeded()
         let view = HistoryView(model: model, shortcuts: shortcuts) { [weak self] entry in self?.restore(entry) }
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1000, height: 300), styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         window.title = "PasteMate"
@@ -72,16 +78,72 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     private func rebuildMenu() {
         let menu = NSMenu()
+        menu.delegate = self
         let show = NSMenuItem(title: "显示剪贴板历史（\(shortcuts.shortcut.displayName)）", action: #selector(showHistoryMenu), keyEquivalent: "")
         show.target = self; menu.addItem(show)
         let settings = NSMenuItem(title: "快捷键设置…", action: #selector(showShortcutSettings), keyEquivalent: "")
         settings.target = self; menu.addItem(settings)
+        let login = NSMenuItem(title: "登录时启动", action: #selector(toggleLoginItem), keyEquivalent: "")
+        login.target = self; menu.addItem(login); loginItemMenu = login
         let retry = NSMenuItem(title: "重新注册快捷键", action: #selector(retryHotkey), keyEquivalent: "")
         retry.target = self; menu.addItem(retry)
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "退出 PasteMate", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
         statusItem.menu = menu
+        updateLoginItemMenu()
+    }
+    func menuWillOpen(_ menu: NSMenu) { updateLoginItemMenu() }
+    private func updateLoginItemMenu() {
+        guard let loginItemMenu = loginItemMenu, let loginItems = loginItems else { return }
+        switch loginItems.status {
+        case .enabled:
+            loginItemMenu.title = "登录时启动"; loginItemMenu.state = .on
+        case .disabled:
+            loginItemMenu.title = "登录时启动"; loginItemMenu.state = .off
+        case .requiresApproval:
+            loginItemMenu.title = "登录时启动（需系统允许）"; loginItemMenu.state = .mixed
+        }
+    }
+    @objc private func toggleLoginItem() {
+        let current = loginItems.status
+        if current == .requiresApproval {
+            showLoginApproval()
+            return
+        }
+        do {
+            try loginItems.setEnabled(current != .enabled)
+            updateLoginItemMenu()
+            if loginItems.status == .requiresApproval { showLoginApproval() }
+        } catch {
+            showLoginItemError(error)
+            updateLoginItemMenu()
+        }
+    }
+    private func showLoginApproval() {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "需要在系统设置中允许登录时启动"
+        alert.informativeText = "请在“登录项与扩展”中允许 PasteMate，然后返回菜单查看开关状态。"
+        alert.addButton(withTitle: "打开系统设置")
+        alert.addButton(withTitle: "关闭登录启动")
+        alert.addButton(withTitle: "取消")
+        let response = alert.runModal()
+        if response == .alertFirstButtonReturn {
+            if #available(macOS 13.0, *) { SMAppService.openSystemSettingsLoginItems() }
+        } else if response == .alertSecondButtonReturn {
+            do { try loginItems.setEnabled(false) }
+            catch { showLoginItemError(error) }
+            updateLoginItemMenu()
+        }
+    }
+    private func showLoginItemError(_ error: Error) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "无法更改登录启动设置"
+        alert.informativeText = error.localizedDescription
+        alert.addButton(withTitle: "知道了")
+        alert.runModal()
     }
     @objc private func showHistoryMenu() { showHistory() }
     @objc private func showShortcutSettings() {

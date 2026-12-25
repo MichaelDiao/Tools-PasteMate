@@ -7,7 +7,7 @@ let package = Package(
     products: [.executable(name: "PasteMate", targets: ["PasteMate"])],
     targets: [
         .target(name: "PasteMateCore"),
-        .executableTarget(name: "PasteMate", dependencies: ["PasteMateCore"], linkerSettings: [.linkedFramework("Carbon")]),
+        .executableTarget(name: "PasteMate", dependencies: ["PasteMateCore"], linkerSettings: [.linkedFramework("Carbon"), .linkedFramework("ServiceManagement")]),
         .testTarget(name: "PasteMateCoreTests", dependencies: ["PasteMateCore", "PasteMate"])
     ]
 )

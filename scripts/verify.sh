@@ -18,3 +18,6 @@ run_swiftc Sources/PasteMate/HotKey.swift scripts/verify-shortcuts.swift -framew
 
 run_swiftc -I .build/verify -L .build/verify -lPasteMateCore -Xlinker -rpath -Xlinker "$PWD/.build/verify" Sources/PasteMate/ImagePreview.swift scripts/verify-preview.swift -o .build/verify/check-preview
 .build/verify/check-preview
+
+run_swiftc -target "$(uname -m)-apple-macosx12.0" Sources/PasteMate/LoginItem.swift scripts/verify-login.swift -framework ServiceManagement -o .build/verify/check-login
+.build/verify/check-login

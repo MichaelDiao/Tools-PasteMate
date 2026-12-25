@@ -26,15 +26,25 @@ extension AppDelegate {
     }
     func showTestHistory() { showHistory() }
     func handleTestEvent(_ event: NSEvent) -> NSEvent? { handleKey(event) }
+    func configureTestMenu(status testStatus: NSStatusItem, shortcuts testShortcuts: ShortcutManager, login testLogin: LoginItemController) {
+        statusItem = testStatus; shortcuts = testShortcuts; loginItems = testLogin
+        rebuildMenu()
+    }
+    var testLoginItem: NSMenuItem? { loginItemMenu }
 }
 SWIFT
 run_swiftc -target "$test_target" -I .build/verify -L .build/verify -lPasteMateCore -Xlinker -rpath -Xlinker "$PWD/.build/verify" \
   .build/verify/AppDelegateForUITest.swift Sources/PasteMate/HistoryModel.swift Sources/PasteMate/HistoryView.swift \
-  Sources/PasteMate/HotKey.swift Sources/PasteMate/ImagePreview.swift Sources/PasteMate/ShortcutSettingsView.swift \
-  scripts/verify-numbered.swift -framework Carbon -o .build/verify/check-numbered
+  Sources/PasteMate/HotKey.swift Sources/PasteMate/ImagePreview.swift Sources/PasteMate/ShortcutSettingsView.swift Sources/PasteMate/LoginItem.swift \
+  scripts/verify-numbered.swift -framework Carbon -framework ServiceManagement -o .build/verify/check-numbered
 .build/verify/check-numbered
 run_swiftc -target "$test_target" -I .build/verify -L .build/verify -lPasteMateCore -Xlinker -rpath -Xlinker "$PWD/.build/verify" \
   .build/verify/AppDelegateForUITest.swift Sources/PasteMate/HistoryModel.swift Sources/PasteMate/HistoryView.swift \
-  Sources/PasteMate/HotKey.swift Sources/PasteMate/ImagePreview.swift Sources/PasteMate/ShortcutSettingsView.swift \
-  scripts/verify-numbered-ui.swift -framework Carbon -o .build/verify/check-numbered-ui
+  Sources/PasteMate/HotKey.swift Sources/PasteMate/ImagePreview.swift Sources/PasteMate/ShortcutSettingsView.swift Sources/PasteMate/LoginItem.swift \
+  scripts/verify-login-menu.swift -framework Carbon -framework ServiceManagement -o .build/verify/check-login-menu
+.build/verify/check-login-menu
+run_swiftc -target "$test_target" -I .build/verify -L .build/verify -lPasteMateCore -Xlinker -rpath -Xlinker "$PWD/.build/verify" \
+  .build/verify/AppDelegateForUITest.swift Sources/PasteMate/HistoryModel.swift Sources/PasteMate/HistoryView.swift \
+  Sources/PasteMate/HotKey.swift Sources/PasteMate/ImagePreview.swift Sources/PasteMate/ShortcutSettingsView.swift Sources/PasteMate/LoginItem.swift \
+  scripts/verify-numbered-ui.swift -framework Carbon -framework ServiceManagement -o .build/verify/check-numbered-ui
 .build/verify/check-numbered-ui
