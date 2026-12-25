@@ -57,7 +57,13 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-# Ad-hoc signing makes the local bundle coherent; it is not Developer ID notarization.
-codesign --force --deep --sign - "$app"
+# A Developer ID build enables the hardened runtime and a secure timestamp.
+# Without an identity, retain the local ad-hoc signing behavior.
+identity="${CODE_SIGN_IDENTITY:--}"
+if [[ "$identity" == "-" ]]; then
+  codesign --force --deep --sign - "$app"
+else
+  codesign --force --deep --options runtime --timestamp --sign "$identity" "$app"
+fi
 codesign --verify --deep --strict "$app"
 printf '已生成 %s\n' "$app"
