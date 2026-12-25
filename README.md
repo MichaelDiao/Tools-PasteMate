@@ -1,6 +1,8 @@
 # PasteMate
 
 PasteMate 是本机 macOS 菜单栏剪贴板历史工具，使用 Swift、SwiftUI 和 AppKit，无第三方依赖。
+<img width="1512" height="300" alt="image" src="https://github.com/user-attachments/assets/e48d4870-a89c-47aa-8479-76aad401c6c8" />
+
 
 ## 安装
 
