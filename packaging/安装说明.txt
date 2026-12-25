@@ -1,0 +1,14 @@
+PasteMate 安装说明
+
+适用于 macOS 12 或更新版本，支持 Apple 芯片和 Intel 芯片。
+
+1. 将 PasteMate 拖到“Applications”（应用程序）文件夹。
+2. 从“应用程序”打开 PasteMate，启动后在菜单栏找到剪贴板图标。
+3. 默认按 ⌥⌘V 打开历史；点击菜单栏图标可设置快捷键或退出。
+
+此版本没有 Apple 开发者签名和公证。首次打开时，macOS 可能会阻止运行：
+确认安装包来自可信来源后，打开“系统设置”→“隐私与安全性”，找到被拦截的
+PasteMate 并选择“仍要打开”，然后按系统提示确认。具体界面可能因系统版本不同。
+
+历史保存在本机 ~/Library/Application Support/PasteMate/history.plist，未加密。
+应用不会自动加入登录启动项；图片文件记录保存的是路径，而不是文件副本。
