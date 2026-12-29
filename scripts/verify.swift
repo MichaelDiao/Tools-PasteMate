@@ -132,7 +132,12 @@ import PasteMateCore
         let first = model.entries.last!
         require(model.restore(first), "model restore")
         model.poll()
-        require(model.entries.map(\.title) == ["second", "first"], "restore is not re-imported")
+        require(model.entries.map(\.title) == ["first", "second"], "restore moves the selected record to the front without duplication")
+        require(model.entries.first?.id == first.id && model.entries.first!.date >= first.date, "restore preserves identity and updates timestamp")
+        let afterRestore = try modelStore.load()
+        require(afterRestore.map(\.title) == ["first", "second"], "restored order persists")
+        let invalidRestore = HistoryEntry(items: [], title: "", searchText: "", kind: "文本")
+        require(!model.restore(invalidRestore) && model.entries.map(\.title) == ["first", "second"], "failed restore leaves history unchanged")
         model.selectedID = first.id; model.deleteSelected()
         let afterDelete = try modelStore.load()
         require(model.entries.count == 1 && afterDelete.count == 1, "deletion persists")

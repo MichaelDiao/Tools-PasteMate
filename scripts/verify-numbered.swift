@@ -49,32 +49,38 @@ private final class TestKeyWindow: NSWindow {
 
         command(); key(kVK_ANSI_3, "3")
         require(pasteboard.string(forType: .string) == entries[2].title, "single digit restores without Return")
+        require(model.entries.first?.id == entries[2].id, "restored item moves to front")
         app.unhide(nil)
+        let firstAfterRestore = model.entries[0]
         command(); key(kVK_ANSI_1, "1")
         require(pasteboard.string(forType: .string) == entries[2].title, "ambiguous prefix permits a second digit")
         release()
-        require(pasteboard.string(forType: .string) == entries[0].title, "releasing Command confirms the prefix")
+        require(pasteboard.string(forType: .string) == firstAfterRestore.title, "releasing Command confirms the prefix")
         app.unhide(nil)
+        let twelfth = model.filtered[11]
         command(); key(kVK_ANSI_1, "1"); key(kVK_ANSI_2, "2")
-        require(pasteboard.string(forType: .string) == entries[11].title, "multiple digits restore the matching entry")
+        require(pasteboard.string(forType: .string) == twelfth.title && model.entries.first?.id == twelfth.id, "multiple digits restore and promote the matching entry")
         app.unhide(nil)
         command(); key(kVK_ANSI_1, "1")
         delegate.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification, object: window))
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.45))
-        require(pasteboard.string(forType: .string) == entries[11].title, "losing focus cancels pending restore")
+        require(pasteboard.string(forType: .string) == twelfth.title, "losing focus cancels pending restore")
         app.unhide(nil)
         command(); key(kVK_ANSI_1, "1")
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.45))
-        require(pasteboard.string(forType: .string) == entries[0].title, "held single-digit prefix restores after a short pause")
+        require(pasteboard.string(forType: .string) == twelfth.title, "held single-digit prefix restores after a short pause")
         app.unhide(nil)
         model.query = "匹配"
+        let filteredSecond = model.filtered[1]
         command(); key(kVK_ANSI_2, "2")
-        require(pasteboard.string(forType: .string) == entries[5].title, "filtered shortcut restores the matching entry")
+        require(pasteboard.string(forType: .string) == filteredSecond.title && model.entries.first?.id == filteredSecond.id, "filtered shortcut restores and promotes the matching entry")
         app.unhide(nil)
         model.query = ""
         model.setFirstVisibleID(entries[4].id)
+        let visibleIndex = model.firstVisibleIndex
+        let visibleSecond = model.filtered[visibleIndex + 1]
         command(); key(kVK_ANSI_2, "2")
-        require(pasteboard.string(forType: .string) == entries[5].title, "numbering starts at the first visible entry")
+        require(pasteboard.string(forType: .string) == visibleSecond.title && model.entries.first?.id == visibleSecond.id, "numbering starts at the first visible entry")
         print("PASS: numbered shortcut restore, multi-digit input, focus cancellation, filtering and visible numbering")
     }
 }

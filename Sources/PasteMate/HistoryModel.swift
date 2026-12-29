@@ -70,6 +70,15 @@ final class HistoryModel: ObservableObject {
         let success = PasteboardSnapshot.restore(entry, to: pasteboard)
         // Never re-import the write we just performed.
         lastChange = pasteboard.changeCount
+        if success {
+            var restored = entry
+            restored.date = Date()
+            if history.add(restored) {
+                entries = history.entries
+                ensureSelection()
+                persist()
+            }
+        }
         feedback = success ? "已恢复到剪贴板，可粘贴。" : "恢复失败，请重试。"
         notice = success ? nil : feedback
         return success

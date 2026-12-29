@@ -1,0 +1,45 @@
+#pragma code_page(65001)
+#include <windows.h>
+#define IDI_PASTEMATE 101
+#define IDD_HOTKEY 201
+#define IDC_HOTKEY 1001
+IDI_PASTEMATE ICON "../assets/pastemate.ico"
+1 RT_MANIFEST "app.manifest"
+IDD_HOTKEY DIALOGEX 0, 0, 240, 112
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "快捷键设置"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "点击输入框，按下新的组合键：", -1, 14, 14, 212, 12
+    CONTROL "", IDC_HOTKEY, "msctls_hotkey32", WS_TABSTOP | WS_BORDER, 14, 34, 212, 18
+    LTEXT "组合键需包含 Ctrl 或 Alt。", -1, 14, 60, 212, 12
+    DEFPUSHBUTTON "保存", IDOK, 116, 86, 50, 16
+    PUSHBUTTON "取消", IDCANCEL, 176, 86, 50, 16
+END
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "PasteMate\0"
+            VALUE "FileDescription", "PasteMate clipboard history\0"
+            VALUE "FileVersion", "1.0.0\0"
+            VALUE "InternalName", "PasteMate\0"
+            VALUE "OriginalFilename", "PasteMate.exe\0"
+            VALUE "ProductName", "PasteMate\0"
+            VALUE "ProductVersion", "1.0.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

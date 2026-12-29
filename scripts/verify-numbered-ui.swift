@@ -71,48 +71,52 @@ import PasteMateCore
                 send(.keyDown, kVK_ANSI_3, .command, "3")
                 await pause(0.15)
                 require(pasteboard.string(forType: .string) == entries[2].title && !window.isVisible, "single digit restores and closes without Return")
+                require(model.entries.first?.id == entries[2].id, "restored record is first in history")
 
                 await openHistory()
+                let firstAfterRestore = model.entries[0]
                 startCommand()
                 send(.keyDown, kVK_ANSI_1, .command, "1")
                 require(window.isVisible, "ambiguous prefix waits for a possible second digit")
                 releaseCommand()
                 await pause(0.15)
-                require(pasteboard.string(forType: .string) == entries[0].title && !window.isVisible, "releasing Command confirms a single-digit prefix")
+                require(pasteboard.string(forType: .string) == firstAfterRestore.title && !window.isVisible, "releasing Command confirms a single-digit prefix")
 
                 await openHistory()
+                let twelfth = model.filtered[11]
                 startCommand()
                 send(.keyDown, kVK_ANSI_1, .command, "1")
                 send(.keyDown, kVK_ANSI_2, .command, "2")
                 await pause(0.15)
-                require(pasteboard.string(forType: .string) == entries[11].title && !window.isVisible, "multi-digit number restores the matching record")
+                require(pasteboard.string(forType: .string) == twelfth.title && model.entries.first?.id == twelfth.id && !window.isVisible, "multi-digit number restores and promotes the matching record")
 
                 await openHistory()
                 startCommand()
                 send(.keyDown, kVK_ANSI_1, .command, "1")
                 window.orderOut(nil)
                 await pause(0.5)
-                require(pasteboard.string(forType: .string) == entries[11].title,
+                require(pasteboard.string(forType: .string) == twelfth.title,
                         "closing the window cancels a pending restore")
 
                 await openHistory()
                 startCommand()
                 send(.keyDown, kVK_ANSI_1, .command, "1")
                 await pause(0.5)
-                require(pasteboard.string(forType: .string) == entries[0].title && !window.isVisible, "held single-digit prefix restores after a short pause")
+                require(pasteboard.string(forType: .string) == twelfth.title && !window.isVisible, "held single-digit prefix restores after a short pause")
 
                 await openHistory()
                 startCommand()
                 send(.keyDown, kVK_ANSI_1, .command, "1")
                 send(.keyDown, kVK_ANSI_F, .command, "f")
                 await pause(0.5)
-                require(window.isVisible && window.firstResponder is NSTextView && pasteboard.string(forType: .string) == entries[0].title,
+                require(window.isVisible && window.firstResponder is NSTextView && pasteboard.string(forType: .string) == twelfth.title,
                         "another command cancels a pending restore")
                 model.query = "匹配"
                 await pause()
+                let filteredSecond = model.filtered[1]
                 send(.keyDown, kVK_ANSI_2, .command, "2")
                 await pause(0.15)
-                require(pasteboard.string(forType: .string) == entries[5].title && !window.isVisible,
+                require(pasteboard.string(forType: .string) == filteredSecond.title && model.entries.first?.id == filteredSecond.id && !window.isVisible,
                         "numbered shortcut restores a filtered result")
 
                 await openHistory()
@@ -124,10 +128,11 @@ import PasteMateCore
                 await pause()
                 let firstVisible = model.firstVisibleIndex
                 require(firstVisible > 0 && firstVisible + 1 < entries.count, "scroll changes the visible numbering")
+                let visibleSecond = model.filtered[firstVisible + 1]
                 startCommand()
                 send(.keyDown, kVK_ANSI_2, .command, "2")
                 await pause(0.15)
-                require(pasteboard.string(forType: .string) == entries[firstVisible + 1].title && !window.isVisible,
+                require(pasteboard.string(forType: .string) == visibleSecond.title && model.entries.first?.id == visibleSecond.id && !window.isVisible,
                         "numbered shortcut restores the matching visible record after scrolling")
                 cleanup()
                 print("PASS: numbered shortcuts restore immediately, close the window, support multi-digit labels and search")
